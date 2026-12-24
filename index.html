@@ -62,6 +62,7 @@ button.red .ic{animation:fly 1.8s ease-in-out infinite}@keyframes fly{50%{transf
 h2.wipe{clip-path:inset(0 100% 0 0)}h2.wipe.seen{clip-path:inset(0);transition:clip-path .8s ease-out}
 .price{background:linear-gradient(100deg,#fff 40%,#ff5564 50%,#fff 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
 @media(prefers-reduced-motion:reduce){#load{display:none}h2.wipe{clip-path:none}}
+h1{font-size:clamp(1.6rem,7.6vw,3.4rem)}h1 span{white-space:nowrap}
 </style></head><body><div id="load" aria-hidden="true"><b>ITSHINORI</b><div class="tl"><i></i><i></i><i></i><u></u></div><span>Merender video kamu…</span></div>
 <header><div class="w"><a href="#beranda"><span class="logo">ITSHINORI</span></a><nav id="nav"></nav><button class="red" data-o=""><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L2 10l8 4 4 8z"/></svg> Order Sekarang</button><button id="burger" aria-label="Menu">Menu</button></div></header>
 
@@ -84,13 +85,44 @@ h2.wipe{clip-path:inset(0 100% 0 0)}h2.wipe.seen{clip-path:inset(0);transition:c
 
 <main class="view" id="v-template"><div id="feed"></div></main>
 <main class="view w narrow" id="v-riwayat"><section><h2>Riwayat</h2><div id="hist"><p>Belum ada order. Buat order pertamamu lewat chat.</p></div></section></main>
-<main class="view w narrow" id="v-profil"><section><h2>Profil</h2><div class="k"><label>Nama kamu<input id="name" maxlength="30"></label><div class="acts"><button id="save">Simpan nama</button><a class="b" href="#chat">Buka chat</a></div></div></section><section id="adm" hidden><h2>Upload template</h2><form class="k" id="uf"><label>Video (maks. 32 MB)<input type="file" id="uv" accept="video/mp4,video/webm" required></label><input id="un" placeholder="Nama preset" required maxlength="40"><input id="ud" placeholder="Keterangan, misal JJ Trend • Velocity" maxlength="80"><textarea id="up" placeholder="Link atau kode preset (hanya admin yang lihat)" required maxlength="2000"></textarea><div class="acts"><button class="red" id="ub">Upload</button></div><p id="us" aria-live="polite"></p></form><div id="tl"></div></section></main>
+<main class="view w narrow" id="v-profil"><section><h2>Profil</h2><div class="k"><label>Nama kamu<input id="name" maxlength="30"></label><div class="acts"><button id="save">Simpan nama</button><a class="b" href="#chat">Buka chat</a></div></div></section><details class="k" id="login" style="margin-top:24px"><summary>Login admin</summary><form><input type="email" id="le" placeholder="Email admin" required autocomplete="username"><input type="password" id="lp" placeholder="Password" required autocomplete="current-password"><div class="acts"><button class="red">Masuk</button></div><p id="ls" aria-live="polite"></p></form></details><button type="button" id="logout" style="margin-top:24px" hidden>Keluar admin</button><section id="adm" hidden><h2>Upload template</h2><form class="k" id="uf"><label>Video (maks. 32 MB)<input type="file" id="uv" accept="video/mp4,video/webm" required></label><input id="un" placeholder="Nama preset" required maxlength="40"><input id="ud" placeholder="Keterangan, misal JJ Trend • Velocity" maxlength="80"><textarea id="up" placeholder="Link atau kode preset (hanya admin yang lihat)" required maxlength="2000"></textarea><div class="acts"><button class="red" id="ub">Upload</button></div><p id="us" aria-live="polite"></p></form><div id="tl"></div></section></main>
 <main class="view w narrow" id="v-chat"><div class="top"><a class="b" href="#beranda" aria-label="Kembali">Kembali</a><h3>Chat order</h3></div><p id="note" class="k">Menyambungkan chat…</p><div id="inbox"></div>
 <details class="k" id="od"><summary>Buat order baru</summary><form id="of"><select id="pk"><option>Edit Basic</option><option>Edit Preset</option></select><input id="pr" placeholder="Nama preset (jika ada)" maxlength="60"><input id="cl" placeholder="Link preset (jika ada)" maxlength="300"><textarea id="nt" placeholder="Catatan" maxlength="500"></textarea><div class="acts"><button class="red">Kirim order</button></div></form></details>
 <div id="msgs" aria-live="polite"></div><form id="cf" class="row"><input id="tx" placeholder="Tulis pesan" maxlength="1000"><button class="red">Kirim</button></form></main>
 <div id="modal" hidden role="dialog" aria-label="Beri rating"><div class="k"><h3>Order selesai. Gimana hasilnya?</h3><p>Hasil editan</p><div class="stars pk" id="q1"></div><input type="hidden" id="q1v"><p>Kecepatan pengerjaan</p><div class="stars pk" id="q2"></div><input type="hidden" id="q2v"><p>Respon admin</p><div class="stars pk" id="q3"></div><input type="hidden" id="q3v"><textarea id="qt" placeholder="Komentar (boleh kosong)" maxlength="300"></textarea><div class="acts"><button type="button" class="red" id="qs">Kirim rating</button><button type="button" id="qn">Nanti</button></div></div></div>
 <div class="pop" id="em" hidden role="dialog" aria-label="Email penerima"><form class="k" id="ef"><h3>Masukkan email penerima</h3><p>Hasil editan dikirim sebagai file ke email ini setelah status order Selesai. Pastikan alamatnya benar dan masih bisa kamu buka.</p><input type="email" id="ei" placeholder="namakamu@gmail.com" required maxlength="100" autocomplete="email"><div class="acts"><button class="red">Kirim email</button><button type="button" id="en">Nanti</button></div></form></div>
 <div class="bot" id="bot"><a href="#beranda"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg></b>Beranda</a><a href="#template"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></b>Template</a><a href="#chat"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4z"/></svg></b>Chat Order</a><a href="#riwayat"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zm0 4v5l4 2"/></svg></b>Riwayat</a><a href="#profil"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-8 15-8 16 0"/></svg></b>Profil</a></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(()=>{const URL_='https://fcdzsmuublhvvjwkaued.supabase.co',KEY='sb_publishable_UTJ3lfBzrqKzrUOyn0sRUQ_BhWbc6BA';
+if(!window.supabase)return;const sb=supabase.createClient(URL_,KEY),subs=new Set();let ch;
+const ok=r=>{if(r.error)throw r.error;return r.data};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const doc=path=>({id:path.split('/').pop(),
+ async get(){const r=ok(await sb.from('docs').select('data').eq('path',path).maybeSingle());return{exists:!!r,data:()=>r&&r.data}},
+ async set(data){ok(await sb.from('docs').upsert({path,data}))},
+ async update(x){const o=await this.get();ok(await sb.from('docs').update({data:{...o.data(),...x}}).eq('path',path))},
+ async delete(){ok(await sb.from('docs').delete().eq('path',path))}});
+const query=(col,f,dir,n=1000)=>({
+ doc:id=>doc(col+'/'+(id||rid())),orderBy:(a,b)=>query(col,a,b,n),limit:x=>query(col,f,dir,x),
+ onSnapshot(next,err){let last='';const run=async()=>{try{let d=ok(await sb.from('docs').select('path,data').eq('col',col).limit(1000));
+   if(f)d.sort((a,b)=>((a.data[f]>b.data[f])-(a.data[f]<b.data[f]))*(dir=='desc'?-1:1));d=d.slice(0,n);
+   const k=JSON.stringify(d);if(k===last)return;last=k;next({docs:d.map(r=>({id:r.path.split('/').pop(),data:()=>r.data}))})}catch(e){err&&err(e)}};
+  subs.add(run);if(!ch)ch=sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},()=>subs.forEach(s=>s())).subscribe();
+  run();const t=setInterval(run,8000);return()=>{clearInterval(t);subs.delete(run)}}});
+const db={doc,collection:c=>query(c)};
+const session=(async()=>{let{data:{session:s}}=await sb.auth.getSession();if(!s){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}return s})();
+const user={id:async()=>(await session).user.id,canEdit:async()=>ok(await sb.rpc('is_admin'))===true};
+const assets={async upload(f){const id=rid()+(f.type=='video/webm'?'.webm':'.mp4');ok(await sb.storage.from('templates').upload(id,f,{contentType:f.type}));return{id}},async delete(id){ok(await sb.storage.from('templates').remove([id]))}};
+window.fileUrl=id=>sb.storage.from('templates').getPublicUrl(id).data.publicUrl;
+window.claude={use:async n=>{try{await session}catch(e){console.error(e);return null}return{db,user,assets}[n]}};
+addEventListener('DOMContentLoaded',async()=>{const $=i=>document.getElementById(i);
+ let s;try{s=await session}catch{}
+ if(s&&!s.user.is_anonymous){$('login').hidden=true;$('logout').hidden=false}
+ $('login').querySelector('form').onsubmit=async e=>{e.preventDefault();const r=await sb.auth.signInWithPassword({email:$('le').value,password:$('lp').value});if(r.error)$('ls').textContent='Login gagal: email atau password salah.';else location.reload()};
+ $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()}});
+})();
+</script>
 <script>
 const star='M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z';
 function stars(v){const d=document.createElement('div');d.className='stars';d.setAttribute('aria-label',(Math.round(v*10)/10)+' dari 5 bintang');d.innerHTML=[1,2,3,4,5].map(n=>`<svg viewBox="0 0 24 24" class="${n<=Math.round(v)?'on':''}"><path d="${star}"/></svg>`).join('');return d}
@@ -127,7 +159,7 @@ document.querySelectorAll('nav a,.bot a').forEach(a=>a.classList.toggle('on',a.h
 if(v!='template')document.querySelectorAll('#feed video').forEach(x=>x.pause());else document.querySelectorAll('#feed video').forEach(x=>{seen.unobserve(x.parentNode);seen.observe(x.parentNode)});
 if(v=='chat')$('msgs').scrollTop=1e6;if(v=='beranda'&&h!=v)$(h)?.scrollIntoView();else scrollTo(0,0);jump()}
 addEventListener('hashchange',route);route();
-const fail=()=>{$('note').hidden=false;$('note').textContent='Pesan tidak terkirim. Pastikan kamu sudah masuk akun dan diberi akses menulis oleh admin ITSHINORI.'};
+const fail=()=>{$('note').hidden=false;$('note').textContent='Pesan tidak terkirim. Cek koneksi lalu coba lagi.'};
 const msgs=()=>db.collection('chats/'+thread+'/m');
 function openChat(id){thread=id;off&&off();$('od').hidden=id!=uid;off=msgs().orderBy('t','desc').limit(200).onSnapshot(q=>{$('msgs').replaceChildren();const mine=id==uid;if(mine)$('hist').replaceChildren();
 [...q.docs].reverse().forEach(d=>{const m=d.data(),b=el('div','msg'+(!!m.a==(id!=uid)?' me':''),String(m.x));$('msgs').append(b);const em=admin&&!m.a&&!m.o&&String(m.x).match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/);if(em){const k=el('a','mail','Kirim hasil ke '+em[0]);k.href='mailto:'+em[0];b.append(k)}
@@ -147,7 +179,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 if(b.dataset.p!=null)quickOrder(b.dataset.p,b.dataset.id);
 else if(b.dataset.o!=null){if(b.dataset.o)$('pk').value=b.dataset.o;$('od').open=true;location.hash='chat'}
 else if(b.classList.contains('play')&&s){const v=s.querySelector('video');if(!v)s.classList.toggle('go');else if(v.paused||v.muted){v.muted=false;v.play();s.classList.add('go')}else{v.pause();s.classList.remove('go')}}
-else if(b.dataset.k=='3'){const n=s2n(b),url='https://claude.ai/artifact/373uu6dbRj9uCTQH6iQPdL#preset-'+slug(n),text='Cek preset '+n+' di ITSHINORI';
+else if(b.dataset.k=='3'){const n=s2n(b),url=location.origin+location.pathname+'#preset-'+slug(n),text='Cek preset '+n+' di ITSHINORI';
 try{if(navigator.share)await navigator.share({title:'ITSHINORI',text,url});else{await navigator.clipboard.writeText(text+' '+url);b.lastChild.textContent='Disalin'}}catch(err){if(err.name!='AbortError')try{await navigator.clipboard.writeText(text+' '+url);b.lastChild.textContent='Disalin'}catch{b.lastChild.textContent='Gagal'}}}
 });
 ['of','cf','rf','uf','ef'].forEach(i=>$(i).onsubmit=e=>e.preventDefault());
@@ -156,11 +188,11 @@ db.doc('presets/'+d.id).get().then(p=>link.textContent='Preset: '+(p.exists?p.da
 del.onclick=async()=>{if(del.textContent=='Hapus'){del.textContent='Yakin hapus?';return}try{await db.doc('templates/'+d.id).delete();await db.doc('presets/'+d.id).delete();await assets?.delete(x.v)}catch{$('us').textContent='Gagal menghapus.'}};
 row.append(el('h3','',String(x.n)),link,del);return row}))}
 ready=(async()=>{const c=window.claude;db=c&&await c.use('db');const u=c&&await c.use('user');uid=u&&await u.id();
-if(!db||!uid){$('note').textContent='Chat belum tersedia di tampilan ini. Buka artifact-nya dan masuk akun.';return}
+if(!db||!uid){$('note').textContent='Chat belum tersedia. Cek koneksi lalu muat ulang.';return}
 admin=await u.canEdit();$('qs').onclick=async()=>{const h=+$('q1v').value,c=+$('q2v').value,q=+$('q3v').value,id=orderId;later.add(id);try{await db.doc('reviews/'+uid).set({n:$('name').value||'Pelanggan',s:Math.round((h+c+q)/3),h,c,p:q,x:$('qt').value,t:Date.now()});await db.doc('chats/'+uid+'/m/'+id).update({r:true})}catch{fail()}$('modal').hidden=true};
 $('en').onclick=()=>{$('em').hidden=true};$('ef').onsubmit=async e=>{e.preventDefault();if(await send('Email penerima: '+$('ei').value.trim()))e.target.reset();$('em').hidden=true};
 $('qn').onclick=()=>{later.add(orderId);$('modal').hidden=true};$('note').hidden=true;openChat(uid);
-db.collection('templates').orderBy('t','desc').limit(50).onSnapshot(q=>{draw(q.docs.length?q.docs.map(d=>{const x=d.data();return{id:d.id,n:String(x.n),d:String(x.d||''),u:'/_blob/'+encodeURIComponent(x.v)}}):samples);if(admin)adminList(q.docs)},()=>{});
+db.collection('templates').orderBy('t','desc').limit(50).onSnapshot(q=>{draw(q.docs.length?q.docs.map(d=>{const x=d.data();return{id:d.id,n:String(x.n),d:String(x.d||''),u:fileUrl(x.v)}}):samples);if(admin)adminList(q.docs)},()=>{});
 $('cf').onsubmit=async e=>{e.preventDefault();const x=$('tx').value.trim();if(x&&await send(x))$('tx').value=''};
 $('of').onsubmit=async e=>{e.preventDefault();const p=$('pk').value;if(thread!=uid)openChat(uid);if(await send(`ORDER ${p}\nPreset: ${$('pr').value||'-'}\nLink preset: ${$('cl').value||'-'}\nCatatan: ${$('nt').value||'-'}`,p)){e.target.reset();$('od').open=false}};
 if(admin){$('adm').hidden=false;document.querySelectorAll('.up').forEach(x=>x.hidden=false);
