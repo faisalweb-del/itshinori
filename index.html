@@ -116,6 +116,8 @@ html,body{overflow-x:clip;max-width:100%}.k,.k p{overflow-wrap:anywhere;min-widt
 .ib{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#0007;display:grid;place-items:center}.ib .ic{width:22px;height:22px;margin:0}.sbar{align-items:center}.sbar input{height:40px}
 .side{right:6px;bottom:104px;gap:12px}.side button{width:44px}.side button span{font-size:11px;line-height:1.2;margin-top:2px}.side button .ic{width:27px;height:27px;margin:0;display:block;margin-inline:auto}.side .tt{width:40px;height:40px;border-width:1.5px;font-size:13px}.side .tt i{width:15px;height:15px;line-height:14px;font-size:12px;bottom:-7px}
 .info{right:12px}.info .by,.info h3,.info .ds,.meta{margin-right:52px}.meta span{display:flex;align-items:center;gap:4px}.meta .ic{width:14px;height:14px}.meta span:empty{display:none}.info button.red{padding:9px;margin-top:8px}.info button.red .ic{display:none}
+.full .bot{display:none!important}.full #feed{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important}.ib{background:#2a2c38cc}.info{bottom:8px}
+.sbar{gap:6px}.sbar .ib{width:32px;height:32px}.sbar .ib .ic{width:17px;height:17px}.sbar input{height:32px;font-size:13px;padding:4px 14px}#qn2{top:46px}
 </style></head><body><div id="boot" aria-hidden="true"><b>ITSHINORI</b><div class="road"><div class="drive"><svg class="car" viewBox="0 0 300 104" aria-hidden="true"><defs><linearGradient id="pt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset=".35" stop-color="#1747d1"/><stop offset=".62" stop-color="#3a6cf0"/><stop offset="1" stop-color="#071c63"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb4d8"/><stop offset=".4" stop-color="#1b2233"/><stop offset="1" stop-color="#05070d"/></linearGradient></defs>
 <ellipse cx="150" cy="99" rx="142" ry="4" fill="#000" opacity=".6"/>
 <g class="body"><path d="M7 72L8 52Q10 44 22 43L64 39C86 27 105 16 138 15C170 14 186 26 208 40L256 45Q286 49 294 63L296 76L282 81H262A30 30 0 0 0 202 81H99A30 30 0 0 0 39 81L12 79Z" fill="url(#pt)"/>
@@ -365,4 +367,5 @@ ready.then(()=>{if(!db||!uid)return;$('me').textContent=window.guest?'Tamu':wind
 db.collection('social').onSnapshot(q=>{SO=q.docs.map(d=>d.data());paint()},()=>{})});
 new MutationObserver(()=>$('n-order').textContent=$('hist').querySelectorAll('.ord').length).observe($('hist'),{childList:true});
 draw(samples);ready.then(()=>{});
+label(soundOn);
 </script></body></html>
