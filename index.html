@@ -202,7 +202,7 @@ const db={doc,collection:c=>query(c),rpc:async(n,a)=>ok(await sb.rpc(n,a))};
 const session=(async()=>{let{data:{session:s}}=await sb.auth.getSession();if(!s){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}window.guest=!!s.user.is_anonymous;window.email=s.user.email||'';if(window.guest&&location.hash=='#chat')location.hash='profil';return s})();
 const user={id:async()=>(await session).user.id,canEdit:async()=>ok(await sb.rpc('is_admin'))===true};
 const assets={async upload(f){const id=rid()+(f.type=='video/webm'?'.webm':'.mp4');ok(await sb.storage.from('templates').upload(id,f,{contentType:f.type}));return{id}},async delete(id){ok(await sb.storage.from('templates').remove([id]))}};
-window.chatFile={up:async(path,b)=>ok(await sb.storage.from('chat').upload(path,b,{contentType:b.type||'image/jpeg'})),url:async(path,dl)=>ok(await sb.storage.from('chat').createSignedUrl(path,3600,dl?{download:dl}:undefined)).signedUrl};
+window.chatFile={up:async(path,b)=>ok(await sb.storage.from('chat').upload(path,b,{contentType:b.type||'image/jpeg'})),url:async(path,dl,sec=3600)=>ok(await sb.storage.from('chat').createSignedUrl(path,sec,dl?{download:dl}:undefined)).signedUrl};
 window.fileUrl=id=>sb.storage.from('templates').getPublicUrl(id).data.publicUrl;
 window.claude={use:async n=>{try{await session}catch(e){console.error(e);return null}return{db,user,assets}[n]}};
 addEventListener('DOMContentLoaded',async()=>{const $=i=>document.getElementById(i);
@@ -276,7 +276,7 @@ if(!q.docs.length){box.append(el('p','','Halo! Tulis pesan atau kirim order.'));
 if(bottom)box.scrollTop=1e6;queue()},fail)}
 async function sendPhoto(f){if(!f)return;const info=$('tx'),old=info.placeholder;info.placeholder='Mengirim foto...';
 try{await ready;if(window.guest||!thread)throw 0;const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=bm.width*k;c.height=bm.height*k;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
-const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8)),path=thread+'/'+Date.now()+'.jpg';await chatFile.up(path,blob);await send('Foto',null,null,{img:path})}catch{fail()}info.placeholder=old;$('foto').value=''}
+const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8)),path=thread+'/'+Date.now()+'.jpg';await chatFile.up(path,blob);await send('Foto',null,null,{img:path,u:await chatFile.url(path,null,604800)})}catch{fail()}info.placeholder=old;$('foto').value=''}
 $('foto').onchange=e=>sendPhoto(e.target.files[0]);
 function queue(){if(!db)return;document.querySelectorAll('[data-q]').forEach(async e=>{try{e.textContent='Antrean ke-'+await db.rpc('queue_position',{n:+e.dataset.q})}catch{e.textContent='Antrean belum tersedia'}});
 if(admin)db.rpc('order_stats').then(r=>$('stats').textContent='Total pesanan: '+r.total+' · Dalam antrean: '+r.queue+' · Selesai: '+(r.total-r.queue)).catch(()=>{})}
@@ -470,6 +470,6 @@ $('pv').onclick=()=>play(false);$('ex').onclick=()=>play(true);$('etx').oninput=
 $('sh').onclick=()=>navigator.share({files:[ED.out]}).catch(()=>{});
 $('ec').onclick=()=>{ED.run=false;$('ed').hidden=true};addEventListener('hashchange',()=>{if(ED){ED.run=false;$('ed').hidden=true}});
 $('go').onclick=async()=>{const t=ED.t,raw=ED.raw,b=$('go');if(needLogin())return;if(raw.some(f=>f.size>50*1024*1024)){$('est').textContent='Ukuran tiap file maksimal 50 MB.';return}
-b.disabled=true;try{await ready;const files=[];for(let i=0;i<raw.length;i++){$('est').textContent='Mengunggah '+(i+1)+' dari '+raw.length+', jangan ditutup';const f=raw[i],ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=uid+'/'+Date.now()+'-'+(i+1)+'.'+ext;await chatFile.up(path,f);files.push({p:path,n:'klip'+(i+1)+'.'+ext,v:f.type.startsWith('video')})}
+b.disabled=true;try{await ready;const files=[];for(let i=0;i<raw.length;i++){$('est').textContent='Mengunggah '+(i+1)+' dari '+raw.length+', jangan ditutup';const f=raw[i],ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=uid+'/'+Date.now()+'-'+(i+1)+'.'+ext;await chatFile.up(path,f);const n='klip'+(i+1)+'.'+ext;files.push({p:path,n,v:f.type.startsWith('video'),s:f.size,u:await chatFile.url(path,n,604800)})}
 $('ed').hidden=true;await quickOrder(t.n,t.id||'',{files})}catch(e){console.error(e);$('est').textContent='Gagal mengunggah. Cek koneksi lalu coba lagi.'}b.disabled=false};
 </script></body></html>
