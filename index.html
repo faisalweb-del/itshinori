@@ -140,7 +140,7 @@ html,body{overflow-x:clip;max-width:100%}.k,.k p{overflow-wrap:anywhere;min-widt
 #al{height:44vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0}#ask small{color:var(--m);display:block;margin-top:8px}#af input{margin:0}
 .ord .tv{display:block;margin-top:8px}.ord small{display:block;font-size:11px;color:var(--m);margin-top:4px}
 body{-webkit-user-select:none;user-select:none;caret-color:transparent}input,textarea{-webkit-user-select:text;user-select:text;caret-color:auto}.msg,.cmt p{-webkit-user-select:text;user-select:text}
-.price,h1 span,.k .big,button.red .ic,.mq .x{animation:none!important}.price{background:none;color:#fff}h1 span{background:none;color:var(--r)}.side .ic{filter:none!important}.mq.rev{display:none}.cd,.cw{content-visibility:auto;contain-intrinsic-size:auto 320px}.dia{fill:none;stroke:#ffd23f;stroke-width:1.8;stroke-linejoin:round}
+.price,h1 span,.k .big,button.red .ic,.mq .x{animation:none!important}.price{background:none;color:#fff}h1 span{background:none;color:var(--r)}.side .ic{filter:none!important}.mq.rev{display:none}.cd,.cw{contain:layout paint}.dia{fill:none;stroke:#ffd23f;stroke-width:1.8;stroke-linejoin:round}
 </style></head><body><div id="boot" aria-hidden="true"><b>ITSHINORI</b><div class="road"><div class="drive"><svg class="car" viewBox="0 0 300 104" aria-hidden="true"><defs><linearGradient id="pt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset=".35" stop-color="#1747d1"/><stop offset=".62" stop-color="#3a6cf0"/><stop offset="1" stop-color="#071c63"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb4d8"/><stop offset=".4" stop-color="#1b2233"/><stop offset="1" stop-color="#05070d"/></linearGradient></defs>
 <ellipse cx="150" cy="99" rx="142" ry="4" fill="#000" opacity=".6"/>
 <g class="body"><path d="M7 72L8 52Q10 44 22 43L64 39C86 27 105 16 138 15C170 14 186 26 208 40L256 45Q286 49 294 63L296 76L282 81H262A30 30 0 0 0 202 81H99A30 30 0 0 0 39 81L12 79Z" fill="url(#pt)"/>
@@ -235,7 +235,7 @@ let db,uid,assets,admin=false,thread,off,ready;
 let soundOn=true;const SPK=on=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="${on?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6M22 9l-6 6'}"/></svg>`;
 function label(on){const b=document.getElementById('snd');b.innerHTML=SPK(on);b.setAttribute('aria-label',on?'Matikan suara':'Nyalakan suara')}
 function sound(on){soundOn=on;document.querySelectorAll('#feed video').forEach(v=>v.muted=!on);label(on)}
-const seen=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');e.target.classList.toggle('go',e.isIntersecting&&!!v);if(v){if(e.isIntersecting){v.muted=!soundOn;v.play().catch(()=>{v.muted=true;label(false);v.play().catch(()=>{})})}else v.pause()}}),{threshold:.6});
+const seen=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');e.target.classList.toggle('go',e.isIntersecting&&!!v);if(v){if(e.isIntersecting){if(!v.getAttribute('src'))v.src=v.dataset.s||'';v.muted=!soundOn;v.play().catch(()=>{v.muted=true;label(false);v.play().catch(()=>{})})}else v.pause()}}),{threshold:.6});
 const video=u=>{const v=el('video');v.src=u;v.loop=v.muted=v.playsInline=true;v.preload='none';return v};
 function slug(n){return n.toLowerCase().replace(/[^a-z0-9]+/g,'-')}
 let orderId,later=new Set();
@@ -315,7 +315,7 @@ if(!db||!uid){$('note').textContent='Chat belum tersedia. Cek koneksi lalu muat 
 admin=await u.canEdit();$('qs').onclick=async()=>{const h=+$('q1v').value,c=+$('q2v').value,q=+$('q3v').value,id=orderId;later.add(id);try{await db.doc('reviews/'+uid+'/'+Date.now()).set({n:$('name').value||'Pelanggan',s:Math.round((h+c+q)/3),h,c,p:q,x:$('qt').value,t:Date.now()});await db.doc('chats/'+uid+'/m/'+id).update({r:true})}catch{fail()}$('modal').hidden=true};
 $('en').onclick=()=>{$('em').hidden=true};$('ef').onsubmit=async e=>{e.preventDefault();if(await send('Email penerima: '+$('ei').value.trim()))e.target.reset();$('em').hidden=true};
 $('qn').onclick=()=>{later.add(orderId);$('modal').hidden=true};$('note').hidden=true;openChat(uid);
-db.collection('templates').orderBy('t','desc').limit(50).onSnapshot(q=>{draw(q.docs.length?q.docs.map(d=>{const x=d.data();return{id:d.id,n:String(x.n),fx:String(x.fx||''),lr:String(x.lr||''),pk:String(x.pk||''),dr:String(x.dr||''),self:x.self=='1',kl:+x.kl||0,d:String(x.d||''),u:fileUrl(x.v)}}):samples);if(admin)adminList(q.docs)},()=>{});
+db.collection('templates').orderBy('t','desc').limit(50).onSnapshot(q=>{draw(q.docs.length?q.docs.map(d=>{const x=d.data();return{id:d.id,n:String(x.n),fx:String(x.fx||''),lr:String(x.lr||''),th:String(x.th||''),pk:String(x.pk||''),dr:String(x.dr||''),self:x.self=='1',kl:+x.kl||0,d:String(x.d||''),u:fileUrl(x.v)}}):samples);if(admin)adminList(q.docs)},()=>{});
 $('cf').onsubmit=async e=>{e.preventDefault();const x=$('tx').value.trim();if(x&&await send(x))$('tx').value=''};
 $('of').onsubmit=async e=>{e.preventDefault();const p=$('pk').value;if(thread!=uid)openChat(uid);if(await send(`ORDER ${p}\nPreset: ${$('pr').value||'-'}\nLink preset: ${$('cl').value||'-'}\nCatatan: ${$('nt').value||'-'}`,p)){e.target.reset();$('od').open=false}};
 if(admin){$('v-chat').classList.add('list');$('ct').textContent='Chat pelanggan';
@@ -377,7 +377,7 @@ badge(t,q('.pkb'));q('.use').hidden=!t.self;q('.use').onclick=()=>openEd(t);q('[
 if(t.u){const v=video(t.u);v.onloadedmetadata=()=>q('.du').innerHTML=ic('M3 6h12v12H3zM15 10l6-3v10l-6-3z')+clockText(v.duration);q('.pic').replaceWith(v);}else q('.pic').style.backgroundImage=`url(${P[t.i]})`;
 $('feed').append(s);seen.observe(s);$('porto').append(thumb(t))});paint();find();jump();if($('v-template').dataset.m)renderSoon()}
 function renderSoon(){setTimeout(()=>render(),0)}
-function thumb(t){const b=el('button','thumb');b.type='button';b.setAttribute('aria-label',t.n);if(t.u)b.append(video(t.u+'#t=0.1'));else b.style.backgroundImage=`url(${P[t.i]})`;
+function thumb(t){const b=el('button','thumb');b.type='button';b.setAttribute('aria-label',t.n);if(t.u)pasang(b,t);else b.style.backgroundImage=`url(${P[t.i]})`;
 b.onclick=()=>location.hash='preset-'+slug(t.n);return b}
 const grams=w=>{w=' '+w+' ';const r=[];for(let i=0;i<w.length-1;i++)r.push(w.slice(i,i+2));return r};
 function like(a,b){if(b.includes(a))return 1;const x=grams(a),y=grams(b);let n=0;const z=[...y];x.forEach(g=>{const i=z.indexOf(g);if(i>=0){n++;z.splice(i,1)}});return 2*n/(x.length+y.length)}
@@ -402,7 +402,18 @@ label(soundOn);
 let tab='all',query='',hist=[];try{hist=JSON.parse(localStorage.getItem('cari'))||[]}catch{}
 const tid=t=>t.id||'s-'+slug(t.n),pop=t=>SO.filter(x=>x.tid==tid(t)).length,text=t=>[t.n,t.d,t.lr,t.fx].join(' ').toLowerCase();
 function pack(t,k){return k=='all'||(t.pk?t.pk==k:new RegExp('(^|\\D)'+k+'\\s*(k|rb|ribu)\\b|'+k+'[.]000').test((t.n+' '+t.d).toLowerCase()))}
-function card(t){const c=el('button','cd');c.type='button';const th=el('span','th');if(t.u){const v=video(t.u+'#t=0.5');th.append(v)}else th.style.backgroundImage=`url(${P[t.i]})`;
+const sampul=new Map(),tunggu=[];let sibuk=false;
+function pasang(node,t){const k='ps:'+t.u.split('/').pop();let d=t.th&&t.th.startsWith('data:image/jpeg')?t.th:'';if(!d)try{d=localStorage.getItem(k)||''}catch{}
+if(d){node.style.backgroundImage=`url(${d})`;if(admin&&t.id&&!t.th&&db)db.doc('templates/'+t.id).update({th:d}).catch(()=>{});return}
+if(!sampul.has(k)){sampul.set(k,{t,k,nodes:[]});tunggu.push(k)}sampul.get(k).nodes.push(node);setTimeout(potret,0)}
+const sekali=(v,n)=>new Promise((r,j)=>{const to=setTimeout(j,9000);v.addEventListener(n,()=>{clearTimeout(to);r()},{once:true});v.addEventListener('error',j,{once:true})});
+async function potret(){if(sibuk||!tunggu.length)return;sibuk=true;const k=tunggu.shift(),x=sampul.get(k),v=document.createElement('video');
+try{v.crossOrigin='anonymous';v.muted=v.playsInline=true;v.preload='auto';const ada=sekali(v,'loadeddata');v.src=x.t.u+(x.t.u.startsWith('http')?'?sampul':'');await ada;
+const geser=sekali(v,'seeked');v.currentTime=Math.min(v.duration*.4||1,12);await geser;const c=document.createElement('canvas');c.width=270;c.height=480;const s=Math.max(270/v.videoWidth,480/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s;c.getContext('2d').drawImage(v,(270-w)/2,(480-h)/2,w,h);
+const d=c.toDataURL('image/jpeg',.6);x.nodes.forEach(n=>n.style.backgroundImage=`url(${d})`);try{localStorage.setItem(k,d)}catch{}
+if(admin&&x.t.id&&db)db.doc('templates/'+x.t.id).update({th:d}).catch(()=>{})}catch(e){console.warn('sampul gagal',e)}
+v.removeAttribute('src');v.load();sampul.delete(k);sibuk=false;potret()}
+function card(t){const c=el('button','cd');c.type='button';const th=el('span','th');if(t.u)pasang(th,t);else th.style.backgroundImage=`url(${P[t.i]})`;
 th.append(el('small','',SO.filter(x=>x.k=='like'&&x.tid==tid(t)).length+' suka'));const pb=el('small','pkb');badge(t,pb);c.append(th,el('b','',t.n),pb,el('small','','@hinori420'));c.onclick=()=>location.hash='preset-'+slug(t.n);return c}
 function score(t){const q=query.toLowerCase().trim(),all=text(t);if(all.includes(q))return 1;const w=all.split(/\s+/).filter(Boolean),qs=q.split(/\s+/);return qs.reduce((a,x)=>a+Math.max(0,...w.map(y=>like(x,y))),0)/qs.length}
 function mode(m){$('v-template').dataset.m=m;render()}
@@ -520,8 +531,8 @@ if(hit){$('usn').value=(hit.title+' - '+hit.artist).slice(0,100);await autoFill(
 else st.textContent='Lagu ini tidak ada di database (biasanya remix). Salin nama sound dari TikTok.'}
 catch(e){console.error(e);st.textContent='Gagal: '+String(e.message||e).slice(0,120)}btn.disabled=false};
 ready.then(async()=>{if(!admin)return;try{const r=await db.doc('presets/_audd').get();if(r.exists){audKey=r.data().p;$('dki').placeholder='Token AudD tersimpan'}}catch{}});
-const malas=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const v=e.target;malas.unobserve(v);if(v.paused){v.preload=v.closest('#feed')?'auto':'metadata';v.load()}}),{rootMargin:'300px'});
-const awasi=()=>document.querySelectorAll('video:not([data-m])').forEach(v=>{v.dataset.m=1;malas.observe(v)});
-new MutationObserver(awasi).observe(document.body,{childList:true,subtree:true});awasi();
+const dekat=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting){if(!v.getAttribute('src')){v.preload='auto';v.src=v.dataset.s}}else if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}}),{root:$('feed'),rootMargin:'60% 0px'});
+function ringan(){document.querySelectorAll('#feed .slide:not([data-d])').forEach(x=>{x.dataset.d=1;const v=x.querySelector('video');if(!v)return;v.dataset.s=v.getAttribute('src');const t=TL.find(z=>z.n==x.dataset.n);if(t&&t.th)v.poster=t.th;v.removeAttribute('src');v.load();dekat.observe(x)})}
+new MutationObserver(ringan).observe($('feed'),{childList:true});ringan();
 addEventListener('hashchange',()=>{const a=document.activeElement;a&&a.blur&&a.blur()});
 </script></body></html>
