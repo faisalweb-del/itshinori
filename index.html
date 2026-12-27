@@ -237,7 +237,8 @@ const video=u=>{const v=el('video');v.src=u;v.loop=v.muted=v.playsInline=true;v.
 function slug(n){return n.toLowerCase().replace(/[^a-z0-9]+/g,'-')}
 let orderId,later=new Set();
 function jump(){const h=location.hash.slice(1);if(h.startsWith('preset-'))[...$('feed').children].find(x=>'preset-'+slug(x.dataset.n)==h)?.scrollIntoView({block:'nearest'})}
-function ask(id){if(!$('modal').hidden)return;orderId=id;['q1','q2','q3'].forEach(q=>picker($(q),$(q+'v')));$('qt').value='';$('modal').hidden=false}
+function rated(id){try{return JSON.parse(localStorage.getItem('sudahtanya')||'[]').includes(id)}catch{return false}}
+function ask(id){if(!$('modal').hidden)return;orderId=id;later.add(id);try{const l=JSON.parse(localStorage.getItem('sudahtanya')||'[]');localStorage.setItem('sudahtanya',JSON.stringify([...l,id].slice(-100)))}catch{}['q1','q2','q3'].forEach(q=>picker($(q),$(q+'v')));$('qt').value='';$('modal').hidden=false}
 const samples=[{n:'Velocity Blue',i:1},{n:'Sunset Drift',i:2},{n:'Daylight Clean',i:0}];
 
 let tm;$('tut').onclick=()=>{clearInterval(tm);let i=0;const l=$('steps').children,go=()=>{[...l].forEach((x,k)=>x.className=k==i?'on':'');if(i++>4){clearInterval(tm);$('tut').classList.remove('run')}};$('tut').classList.add('run');go();tm=setInterval(go,1600)};
@@ -261,7 +262,7 @@ const st=m.s||'Diterima',num=m.no?'#'+String(m.no).padStart(6,'0'):'',price=/Bas
 const card=own=>{const c=el('div','ord'),head=el('div','oh'),steps=el('div','steps');head.append(el('b','',num?'Pesanan '+num:'Pesanan'),el('span',m.paid?'tag ok':'tag',m.paid?'Lunas':'Belum bayar'));
 ['Diterima','Proses','Selesai'].forEach((v,i)=>steps.append(el('span',i<=['Diterima','Proses','Selesai'].indexOf(st)?'on':'',v)));c.append(head,el('p','',m.o+' · '+price),steps);
 if(m.no&&st!='Selesai'){const a=el('div','antre','Menghitung antrean...');a.dataset.q=m.no;c.append(a)}
-if(!admin&&!m.paid){const x=el('button','red','Bayar sekarang');x.type='button';x.onclick=()=>pay({no:m.no,pkg:String(m.o)});c.append(x)}return c};
+if(!admin&&!m.paid){const x=el('button','red','Bayar sekarang');x.type='button';x.onclick=()=>pay({no:m.no,pkg:String(m.o)});c.append(x)}if(!admin&&st=='Selesai'&&!m.r){const y=el('button','','Beri rating');y.type='button';y.onclick=()=>ask(d.id);c.append(y)}return c};
 const c=card();if(m.files){const g=el('div','ofs');m.files.forEach((f,i)=>{const w=el('div'),a=el('a','mail','Unduh asli '+(i+1));if(!urls.has(f.p))urls.set(f.p,chatFile.url(f.p));
 if(!f.v){const im=el('img');im.alt=f.n;urls.get(f.p).then(u=>im.src=u).catch(()=>urls.delete(f.p));w.append(im)}else w.append(el('span','vd','Video'));
 chatFile.url(f.p,f.n).then(u=>a.href=u).catch(()=>a.textContent='Gagal dimuat');w.append(a);g.append(w)});c.append(g)}const note=String(m.x).split('\n').slice(1).filter(l=>!/^(Preset:|.*: -$)/.test(l)).join('\n');if(note)c.append(el('p','note',note));
@@ -273,7 +274,7 @@ if(m.p){const l=el('a','mail','Link preset belum diisi');det.append(l);db.doc('p
 const to=(mails&&mails[0])||m.e;if(to){const text=`Halo kak,\n\nPesanan ${num||'kakak'} sudah selesai ya, dan ini video yang kakak order.\n\nDetail pesanan:\n- Paket: ${m.o}\n- Tanggal order: ${new Date(m.t).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}\n\nVideonya saya lampirkan di email ini. Silakan diunduh dan dicek dulu ya kak. Kalau ada bagian yang kurang pas, langsung balas email ini atau chat kami lewat website ITSHINORI.\n\nKalau sudah cocok, jangan lupa kasih rating di website ya kak, masukan dari kakak sangat berarti buat kami.\n\nTerima kasih banyak sudah order di ITSHINORI. Ditunggu order berikutnya!\n\nSalam,\nAdmin ITSHINORI\nTikTok: @hinori420`;const l=el('a','mail','Kirim hasil ke '+to);l.href='mailto:'+to+'?subject='+encodeURIComponent('Pesanan '+num+' sudah selesai - ITSHINORI')+'&body='+encodeURIComponent(text);det.append(l)}
 c.append(det)}
 c.append(clock);box.append(c);
-if(mine){const k=card();k.classList.add('k');k.append(el('p','note',new Date(m.t).toLocaleString('id-ID')));$('hist').prepend(k);if(st=='Selesai'&&!m.r&&!later.has(d.id))ask(d.id)}});
+if(mine){const k=card();k.classList.add('k');k.append(el('p','note',new Date(m.t).toLocaleString('id-ID')));$('hist').prepend(k);if(!admin&&st=='Selesai'&&!m.r&&!later.has(d.id)&&!rated(d.id)){ask(d.id)}}});
 if(!q.docs.length){box.append(el('p','','Halo! Tulis pesan atau kirim order.'));if(mine)$('hist').append(el('p','','Belum ada order.'))}
 if(bottom)box.scrollTop=1e6;queue()},fail)}
 async function sendPhoto(f){if(!f)return;const info=$('tx'),old=info.placeholder;info.placeholder='Mengirim foto...';
