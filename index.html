@@ -141,6 +141,7 @@ html,body{overflow-x:clip;max-width:100%}.k,.k p{overflow-wrap:anywhere;min-widt
 .ord .tv{display:block;margin-top:8px}.ord small{display:block;font-size:11px;color:var(--m);margin-top:4px}
 body{-webkit-user-select:none;user-select:none;caret-color:transparent}input,textarea{-webkit-user-select:text;user-select:text;caret-color:auto}.msg,.cmt p{-webkit-user-select:text;user-select:text}
 .price,h1 span,.k .big,button.red .ic,.mq .x{animation:none!important}.price{background:none;color:#fff}h1 span{background:none;color:var(--r)}.side .ic{filter:none!important}.mq.rev{display:none}.cd,.cw{contain:layout paint}.dia{fill:none;stroke:#ffd23f;stroke-width:1.8;stroke-linejoin:round}
+*{-webkit-tap-highlight-color:transparent}.slide .play:focus{outline:none}.slide .play:focus:after{opacity:inherit}
 </style></head><body><div id="boot" aria-hidden="true"><b>ITSHINORI</b><div class="road"><div class="drive"><svg class="car" viewBox="0 0 300 104" aria-hidden="true"><defs><linearGradient id="pt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset=".35" stop-color="#1747d1"/><stop offset=".62" stop-color="#3a6cf0"/><stop offset="1" stop-color="#071c63"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb4d8"/><stop offset=".4" stop-color="#1b2233"/><stop offset="1" stop-color="#05070d"/></linearGradient></defs>
 <ellipse cx="150" cy="99" rx="142" ry="4" fill="#000" opacity=".6"/>
 <g class="body"><path d="M7 72L8 52Q10 44 22 43L64 39C86 27 105 16 138 15C170 14 186 26 208 40L256 45Q286 49 294 63L296 76L282 81H262A30 30 0 0 0 202 81H99A30 30 0 0 0 39 81L12 79Z" fill="url(#pt)"/>
@@ -235,7 +236,7 @@ let db,uid,assets,admin=false,thread,off,ready;
 let soundOn=true;const SPK=on=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="${on?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6M22 9l-6 6'}"/></svg>`;
 function label(on){const b=document.getElementById('snd');b.innerHTML=SPK(on);b.setAttribute('aria-label',on?'Matikan suara':'Nyalakan suara')}
 function sound(on){soundOn=on;document.querySelectorAll('#feed video').forEach(v=>v.muted=!on);label(on)}
-const seen=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');e.target.classList.toggle('go',e.isIntersecting&&!!v);if(v){if(e.isIntersecting){if(!v.getAttribute('src'))v.src=v.dataset.s||'';v.muted=!soundOn;v.play().catch(()=>{v.muted=true;label(false);v.play().catch(()=>{})})}else v.pause()}}),{threshold:.6});
+const seen=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');e.target.classList.toggle('go',e.isIntersecting&&!!v);if(v){if(e.isIntersecting){if(!v.getAttribute('src'))v.src=v.dataset.s||'';v.preload='auto';v.muted=!soundOn;v.play().catch(()=>{v.muted=true;label(false);v.play().catch(()=>{})})}else v.pause()}}),{threshold:.6});
 const video=u=>{const v=el('video');v.src=u;v.loop=v.muted=v.playsInline=true;v.preload='none';return v};
 function slug(n){return n.toLowerCase().replace(/[^a-z0-9]+/g,'-')}
 let orderId,later=new Set();
@@ -308,8 +309,8 @@ try{if(navigator.share)await navigator.share({title:'ITSHINORI',text,url});else{
 function adminList(docs){$('tl').replaceChildren(...docs.map(d=>{const x=d.data(),row=el('div','k'),link=el('p','','Preset: …'),del=el('button','','Hapus');
 db.doc('presets/'+d.id).get().then(p=>link.textContent='Preset: '+(p.exists?p.data().p:'-')).catch(()=>{});
 del.onclick=async()=>{if(del.textContent=='Hapus'){del.textContent='Yakin hapus?';return}try{await db.doc('templates/'+d.id).delete();await db.doc('presets/'+d.id).delete();await assets?.delete(x.v)}catch{$('us').textContent='Gagal menghapus.'}};
-const pk=el('select');[['','Paket: otomatis'],['3','Paket 3k'],['5','Paket 5k']].forEach(([v,n])=>pk.add(new Option(n,v,false,v==(x.pk||''))));const sf=el('select'),dr=el('input');[['','Pakai sendiri: tidak'],['1','Pakai sendiri: ya']].forEach(([v,n])=>sf.add(new Option(n,v,false,v==(x.self||''))));dr.value=x.dr||'';dr.placeholder='Durasi tiap klip, misal 2.5,1.9';const ds=el('input'),lr=el('input');ds.value=x.d||'';ds.placeholder='Deskripsi, tulis 3k atau 5k';lr.value=x.lr||'';lr.placeholder='Lirik / sound';const fx=el('input'),kl=el('input'),sv=el('button','','Simpan perubahan');fx.value=x.fx||'';fx.placeholder='Efek';kl.type='number';kl.value=x.kl||'';kl.placeholder='Jumlah klip';sv.type='button';sv.onclick=()=>db.doc('templates/'+d.id).update({self:sf.value,dr:dr.value,pk:pk.value,d:ds.value,lr:lr.value,fx:fx.value,kl:+kl.value||0}).then(()=>sv.textContent='Tersimpan').catch(()=>sv.textContent='Gagal');
-row.append(el('h3','',String(x.n)),link,pk,sf,dr,ds,lr,fx,kl,sv,del);return row}))}
+const pk=el('select');[['','Paket: otomatis'],['3','Paket 3k'],['5','Paket 5k']].forEach(([v,n])=>pk.add(new Option(n,v,false,v==(x.pk||''))));const nm=el('input');nm.value=x.n||'';nm.placeholder='Nama preset';nm.maxLength=40;const sf=el('select'),dr=el('input');[['','Pakai sendiri: tidak'],['1','Pakai sendiri: ya']].forEach(([v,n])=>sf.add(new Option(n,v,false,v==(x.self||''))));dr.value=x.dr||'';dr.placeholder='Durasi tiap klip, misal 2.5,1.9';const ds=el('input'),lr=el('input');ds.value=x.d||'';ds.placeholder='Deskripsi, tulis 3k atau 5k';lr.value=x.lr||'';lr.placeholder='Lirik / sound';const fx=el('input'),kl=el('input'),sv=el('button','','Simpan perubahan');fx.value=x.fx||'';fx.placeholder='Efek';kl.type='number';kl.value=x.kl||'';kl.placeholder='Jumlah klip';sv.type='button';sv.onclick=()=>db.doc('templates/'+d.id).update({n:nm.value.trim()||x.n,self:sf.value,dr:dr.value,pk:pk.value,d:ds.value,lr:lr.value,fx:fx.value,kl:+kl.value||0}).then(()=>sv.textContent='Tersimpan').catch(()=>sv.textContent='Gagal');
+row.append(el('h3','',String(x.n)),link,nm,pk,sf,dr,ds,lr,fx,kl,sv,del);return row}))}
 ready=(async()=>{const c=window.claude;db=c&&await c.use('db');const u=c&&await c.use('user');uid=u&&await u.id();
 if(!db||!uid){$('note').textContent='Chat belum tersedia. Cek koneksi lalu muat ulang.';return}
 admin=await u.canEdit();$('qs').onclick=async()=>{const h=+$('q1v').value,c=+$('q2v').value,q=+$('q3v').value,id=orderId;later.add(id);try{await db.doc('reviews/'+uid+'/'+Date.now()).set({n:$('name').value||'Pelanggan',s:Math.round((h+c+q)/3),h,c,p:q,x:$('qt').value,t:Date.now()});await db.doc('chats/'+uid+'/m/'+id).update({r:true})}catch{fail()}$('modal').hidden=true};
@@ -366,7 +367,9 @@ let SO=[],TL=[],cmId=null;
 const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,
 HEART='M12 21C-6 9 6-2 12 7c6-9 18 2 0 14z',CHAT='M12 3c-13 0-12 15-2 16l4 3v-3c12-2 11-16-2-16z',MARK='M6 3h12v18l-6-5-6 5z',SHARE='M14 4l8 7-8 7v-4C7 13 4 16 2 20c0-8 4-12 12-12z';
 const clockText=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.round(s%60)).padStart(2,'0');
-function draw(list){TL=list;seen.disconnect();$('feed').replaceChildren();$('porto').replaceChildren();
+function draw(list){TL=list;const sig=JSON.stringify(list.map(t=>[t.id,t.n,t.d,t.fx,t.kl,t.pk,t.u,t.self,t.lr]));if(sig===window.sig){if($('v-template').dataset.m!='feed')renderSoon();return}window.sig=sig;
+const cur=$('feed').querySelector('.slide.go'),lanjut=cur&&{n:cur.dataset.n,t:cur.querySelector('video')?.currentTime||0};
+if(lanjut)setTimeout(()=>{const x=[...$('feed').children].find(z=>z.dataset.n==lanjut.n);if(!x)return;x.scrollIntoView({block:'nearest'});const v=x.querySelector('video');if(v)v.addEventListener('loadedmetadata',()=>v.currentTime=lanjut.t,{once:true})},60);seen.disconnect();$('feed').replaceChildren();$('porto').replaceChildren();
 list.forEach(t=>{const s=el('div','slide');s.dataset.n=t.n;s.dataset.t=t.id||'s-'+slug(t.n);s.dataset.f=[t.n,t.d,t.fx].join(' ');
 s.innerHTML=`<div class="pic"></div><div class="shade"></div><button class="play" aria-label="Putar atau jeda"></button><div class="side">
 <a class="tt" href="https://www.tiktok.com/@hinori420" target="_blank" rel="noopener" aria-label="Ikuti TikTok">IH<i>+</i></a>
@@ -499,13 +502,13 @@ const c=el('button','','Tutup');c.onclick=()=>{w.remove();location.hash='beranda
 addEventListener('hashchange',kirim);kirim();
 let aiKey='';
 async function autoFill(){const st=$('ais'),sound=$('usn').value.trim();if(!sound){st.textContent='Tempel nama sound dari TikTok dulu.';return}
-$('un').value=sound.slice(0,40);$('ulr').value=sound.slice(0,300);
-if(!aiKey){st.textContent='Judul terisi. Simpan API key kalau mau deskripsi otomatis.';return}
+$('ulr').value=sound.slice(0,300);
+if(!aiKey){st.textContent='Sound terisi. Simpan API key kalau mau deskripsi otomatis.';return}
 st.textContent='Merapikan...';$('aib').disabled=true;const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),20000);
 try{const text='Nama sound template video pendek: '+JSON.stringify(sound)+'. Buat kata kunci pencarian bahasa Indonesia, maksimal 70 karakter, dipisah spasi. Hanya turunan dari nama itu, variasi ejaan umum, dan kata umum seperti jj, dj, preset. Jangan menebak penyanyi, lirik, atau suasana yang tidak tertulis. Balas hanya kata kuncinya.';
 const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json','x-goog-api-key':aiKey},body:JSON.stringify({contents:[{parts:[{text}]}]})}),j=await res.json();if(!res.ok)throw new Error(j.error&&j.error.message||res.status);
 $('ud').value=j.candidates[0].content.parts.map(p=>p.text||'').join('').replace(/\s+/g,' ').trim().slice(0,80);st.textContent='Terisi. Cek dulu, lalu tekan Upload.'}
-catch(e){st.textContent='Judul terisi, tapi AI gagal: '+String(e.message||e).slice(0,100)}clearTimeout(timer);$('aib').disabled=false}
+catch(e){st.textContent='Sound terisi, tapi AI gagal: '+String(e.message||e).slice(0,100)}clearTimeout(timer);$('aib').disabled=false}
 $('aib').onclick=autoFill;$('usn').addEventListener('change',autoFill);
 $('aik').onclick=async()=>{const k=$('aii').value.trim();if(!k)return;try{await db.doc('presets/_ai').set({p:k});aiKey=k;$('aii').value='';$('aii').placeholder='API key tersimpan';$('ais').textContent='Key tersimpan.'}catch{$('ais').textContent='Gagal menyimpan key.'}};
 ready.then(async()=>{if(!admin)return;try{const r=await db.doc('presets/_ai').get();if(r.exists){aiKey=r.data().p;$('aii').placeholder='API key tersimpan'}}catch{}});
@@ -531,7 +534,7 @@ if(hit){$('usn').value=(hit.title+' - '+hit.artist).slice(0,100);await autoFill(
 else st.textContent='Lagu ini tidak ada di database (biasanya remix). Salin nama sound dari TikTok.'}
 catch(e){console.error(e);st.textContent='Gagal: '+String(e.message||e).slice(0,120)}btn.disabled=false};
 ready.then(async()=>{if(!admin)return;try{const r=await db.doc('presets/_audd').get();if(r.exists){audKey=r.data().p;$('dki').placeholder='Token AudD tersimpan'}}catch{}});
-const dekat=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting){if(!v.getAttribute('src')){v.preload='auto';v.src=v.dataset.s}}else if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}}),{root:$('feed'),rootMargin:'60% 0px'});
+const dekat=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting){if(!v.getAttribute('src')){v.preload='metadata';v.src=v.dataset.s}}else if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}}),{root:$('feed'),rootMargin:'60% 0px'});
 function ringan(){document.querySelectorAll('#feed .slide:not([data-d])').forEach(x=>{x.dataset.d=1;const v=x.querySelector('video');if(!v)return;v.dataset.s=v.getAttribute('src');const t=TL.find(z=>z.n==x.dataset.n);if(t&&t.th)v.poster=t.th;v.removeAttribute('src');v.load();dekat.observe(x)})}
 new MutationObserver(ringan).observe($('feed'),{childList:true});ringan();
 addEventListener('hashchange',()=>{const a=document.activeElement;a&&a.blur&&a.blur()});
